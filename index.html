@@ -662,8 +662,9 @@
     <h1>🤖 건담 & 프라모델 컬렉션</h1>
     <div class="header-btns">
       <button type="button" class="btn btn-primary" onclick="openListManagerWindow()">📚 목록 관리</button>
+      <button type="button" class="btn" id="githubAuthBtn" onclick="configureGitHubToken()">🔐 GitHub 인증 설정</button>
       <button type="button" class="btn" id="githubLoadBtn" onclick="loadGitHubInventory(true)">☁️ GitHub 목록 새로고침</button>
-      <span id="githubSyncStatus" class="item-note" role="status" aria-live="polite">GitHub 연결 확인 중...</span>
+      <span id="githubSyncStatus" class="item-note" role="status" aria-live="polite">GitHub 목록 확인 중...</span>
       <button type="button" class="btn" onclick="openTextUploadModal()">📋 텍스트 업로드</button>
       <button type="button" class="btn" onclick="toggleGradeManager()">🏷️ 등급 관리</button>
       <button type="button" class="btn btn-danger" onclick="deleteAllItems()">전체 삭제</button>
@@ -785,6 +786,23 @@
   </div>
 </div>
 
+<!-- GitHub Token Modal -->
+<div class="modal-backdrop" id="githubTokenModal" onclick="if(event.target===this) closeGitHubTokenModal()">
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="githubTokenTitle">
+    <div class="modal-header">
+      <span id="githubTokenTitle">🔐 GitHub 저장 인증</span>
+      <button type="button" class="btn btn-sm" onclick="closeGitHubTokenModal()">✕ 닫기</button>
+    </div>
+    <p class="upload-help">Fine-grained 토큰을 입력하세요. 토큰은 이 페이지가 열려 있는 동안 메모리에만 보관되며 새로고침하면 삭제됩니다. HTML이나 브라우저 저장소에는 기록하지 않습니다.</p>
+    <input id="githubTokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..." style="width:100%;margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);">
+    <div class="upload-actions">
+      <button type="button" class="btn" onclick="clearGitHubToken()">인증 해제</button>
+      <button type="button" class="btn" onclick="closeGitHubTokenModal()">취소</button>
+      <button type="button" class="btn btn-primary" onclick="saveGitHubToken()">인증 설정</button>
+    </div>
+  </div>
+</div>
+
 <!-- Bulk Text Upload Modal Popup -->
 <div class="modal-backdrop" id="textUploadModal" onclick="handleModalBackdropClick(event)">
   <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -817,7 +835,13 @@
 <script>
 const STORAGE_KEY = 'gundam_collection_v12';
 const GRADES_STORAGE_KEY = 'gundam_grades_v12';
-const GITHUB_INVENTORY_URL = '/.netlify/functions/inventory';
+const GITHUB_REPO = 'ruciless/gunpla-inventory';
+const GITHUB_BRANCH = 'main';
+const GITHUB_FILE_PATH = 'inventory.json';
+const GITHUB_RAW_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}/${GITHUB_FILE_PATH}`;
+const GITHUB_CONTENTS_API = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FILE_PATH}`;
+// 토큰은 브라우저 메모리에만 보관하며 localStorage/sessionStorage나 HTML에 기록하지 않는다.
+let githubToken = '';
 let isLoadingRemoteInventory = false;
 let autoSaveTimer = null;
 let autoSaveInFlight = false;
@@ -1039,16 +1063,63 @@ function setGitHubSyncStatus(message, state = '') {
   if (el) { el.textContent = message; el.dataset.state = state; }
 }
 
-// 변경 후 1.5초 동안 추가 변경이 없으면 서버에 자동 저장한다.
+function configureGitHubToken() {
+  const modal = document.getElementById('githubTokenModal');
+  const input = document.getElementById('githubTokenInput');
+  if (input) input.value = '';
+  if (modal) modal.classList.add('open');
+  setTimeout(() => input?.focus(), 30);
+}
+
+function closeGitHubTokenModal() {
+  document.getElementById('githubTokenModal')?.classList.remove('open');
+  const input = document.getElementById('githubTokenInput');
+  if (input) input.value = '';
+}
+
+function saveGitHubToken() {
+  const input = document.getElementById('githubTokenInput');
+  const token = String(input?.value || '').trim();
+  if (!/^github_pat_[A-Za-z0-9_]+$/.test(token)) {
+    alert('Fine-grained GitHub 토큰 형식을 확인해 주세요.');
+    return;
+  }
+  githubToken = token;
+  closeGitHubTokenModal();
+  setGitHubSyncStatus('GitHub 인증 준비 완료 · 변경 시 자동 저장', 'success');
+  alert('인증이 설정됐습니다. 이제 목록을 수정하면 GitHub에 자동 저장됩니다. 페이지를 새로고침하면 토큰을 다시 입력해야 합니다.');
+}
+
+function clearGitHubToken() {
+  githubToken = '';
+  closeGitHubTokenModal();
+  setGitHubSyncStatus('GitHub 인증 해제됨 · 기기 저장만 가능', '');
+}
+
+// 변경 후 1.5초 동안 추가 변경이 없으면 GitHub Contents API로 자동 커밋한다.
 function scheduleGitHubAutoSave() {
   if (isLoadingRemoteInventory) return;
   clearTimeout(autoSaveTimer);
-  setGitHubSyncStatus('변경 사항 저장 대기 중...', 'pending');
+  setGitHubSyncStatus(githubToken ? '변경 사항 저장 대기 중...' : '변경 사항은 기기에 저장됨 · GitHub 인증 필요', 'pending');
   autoSaveTimer = setTimeout(runGitHubAutoSave, 1500);
+}
+
+function encodeBase64Utf8(value) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
 }
 
 async function runGitHubAutoSave() {
   if (isLoadingRemoteInventory) return;
+  if (!githubToken) {
+    setGitHubSyncStatus('기기 저장 완료 · GitHub 저장은 인증 설정 후 가능', 'pending');
+    return;
+  }
   if (autoSaveInFlight) { autoSaveAgain = true; return; }
   autoSaveInFlight = true;
   setGitHubSyncStatus('GitHub에 저장 중...', 'saving');
@@ -1057,61 +1128,76 @@ async function runGitHubAutoSave() {
       format: 'pramodel-manager-backup', version: 1,
       updatedAt: new Date().toISOString(), items, grades
     };
-    const response = await fetch(GITHUB_INVENTORY_URL, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+    const headers = {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${githubToken}`,
+      'X-GitHub-Api-Version': '2022-11-28',
+      'Content-Type': 'application/json'
+    };
+    const currentResponse = await fetch(`${GITHUB_CONTENTS_API}?ref=${encodeURIComponent(GITHUB_BRANCH)}`, {
+      method: 'GET', headers, cache: 'no-store'
     });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+    if (!currentResponse.ok) {
+      const detail = await currentResponse.json().catch(() => ({}));
+      throw new Error(detail.message || `GitHub 파일 확인 실패 (${currentResponse.status})`);
+    }
+    const currentFile = await currentResponse.json();
+    const body = {
+      message: `Update Gunpla inventory (${items.length} items)`,
+      content: encodeBase64Utf8(JSON.stringify(payload, null, 2)),
+      sha: currentFile.sha,
+      branch: GITHUB_BRANCH
+    };
+    const updateResponse = await fetch(GITHUB_CONTENTS_API, {
+      method: 'PUT', headers, body: JSON.stringify(body)
+    });
+    const result = await updateResponse.json().catch(() => ({}));
+    if (!updateResponse.ok) throw new Error(result.message || `GitHub 저장 실패 (${updateResponse.status})`);
     setGitHubSyncStatus(`GitHub 저장 완료 · ${items.length}개`, 'success');
   } catch (error) {
     console.error('GitHub auto-save failed:', error);
-    setGitHubSyncStatus('GitHub 저장 실패 · 로컬에는 보관됨', 'error');
+    setGitHubSyncStatus(`GitHub 저장 실패 · ${error.message} · 기기에는 보관됨`, 'error');
   } finally {
     autoSaveInFlight = false;
     if (autoSaveAgain) { autoSaveAgain = false; runGitHubAutoSave(); }
   }
 }
 
-// GitHub에 보관한 JSON을 읽어 현재 브라우저의 목록을 최신화한다.
-// 빈 파일([])이나 잘못된 데이터는 기존 목록을 덮어쓰지 않는다.
+// 공개 GitHub JSON은 인증 없이 읽고, 저장할 때만 현재 페이지에 입력한 토큰을 사용한다.
 async function loadGitHubInventory(showMessage = false) {
   const button = document.getElementById('githubLoadBtn');
   const originalText = button ? button.textContent : '';
   if (button) { button.disabled = true; button.textContent = '불러오는 중...'; }
   try {
-    const response = await fetch(`${GITHUB_INVENTORY_URL}?t=${Date.now()}`, {
+    const response = await fetch(`${GITHUB_RAW_URL}?t=${Date.now()}`, {
       cache: 'no-store', headers: { 'Accept': 'application/json' }
     });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`GitHub 목록 읽기 실패 (${response.status})`);
     const data = await response.json();
     const isBackup = data && data.format === 'pramodel-manager-backup' && Array.isArray(data.items) && Array.isArray(data.grades);
     const remoteItems = Array.isArray(data) ? data : (isBackup ? data.items : null);
     const remoteGrades = isBackup ? data.grades : null;
-
     if (!remoteItems) throw new Error('JSON 형식이 올바르지 않습니다.');
     if (remoteItems.length === 0) {
+      setGitHubSyncStatus('GitHub JSON이 비어 있음 · 기존 목록 유지', 'pending');
       if (showMessage) alert('GitHub의 inventory.json이 비어 있습니다. 기존 목록은 그대로 유지했습니다.');
       return false;
     }
-
-    const validItems = remoteItems.filter(item => item && typeof item.name === 'string' && item.name.trim());
-    if (!validItems.length) throw new Error('불러올 수 있는 프라모델 항목이 없습니다.');
+    const invalidCount = remoteItems.filter(item => !item || typeof item.name !== 'string' || !item.name.trim()).length;
+    if (invalidCount) throw new Error(`항목 ${remoteItems.length}개 중 이름이 없는 데이터 ${invalidCount}개가 있어 기존 목록을 유지했습니다.`);
 
     if (remoteGrades && remoteGrades.length) {
       grades = remoteGrades
         .filter(g => g && typeof g.name === 'string' && g.name.trim())
         .map(g => ({ ...g, name: String(g.name).trim(), color: String(g.color || '#64748b') }));
     }
-
-    validItems.forEach(item => {
+    remoteItems.forEach(item => {
       const category = String(item.category || (grades[0] && grades[0].name) || 'MG');
       if (!grades.some(g => g.name === category)) {
         grades.push({ name: category, color: RANDOM_PALETTE[grades.length % RANDOM_PALETTE.length] });
       }
     });
-
-    items = validItems.map((item, index) => ({
+    const loadedItems = remoteItems.map((item, index) => ({
       ...item,
       id: Number.isFinite(Number(item.id)) ? Number(item.id) : index + 1,
       category: String(item.category || (grades[0] && grades[0].name) || 'MG'),
@@ -1125,21 +1211,22 @@ async function loadGitHubInventory(showMessage = false) {
     }));
 
     isLoadingRemoteInventory = true;
-    saveGrades();
-    saveItems();
+    items = loadedItems;
+    if (remoteGrades && remoteGrades.length) localStorage.setItem(GRADES_STORAGE_KEY, JSON.stringify(grades));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     isLoadingRemoteInventory = false;
     render();
-    setGitHubSyncStatus(`GitHub 연결됨 · ${items.length}개`, 'success');
-    if (showMessage) alert(`GitHub 목록을 불러왔습니다.\n항목 ${items.length}개 / 등급 ${grades.length}개\n현재 기기의 목록을 GitHub 데이터로 최신화했습니다.`);
+    setGitHubSyncStatus(`GitHub 연결됨 · ${items.length}개${githubToken ? ' · 자동 저장 준비됨' : ' · 저장 인증 필요'}`, 'success');
+    if (showMessage) alert(`GitHub 목록을 불러왔습니다.\n항목 ${items.length}개 / 등급 ${grades.length}개\n기존 목록을 GitHub 데이터로 갱신했습니다.`);
     return true;
   } catch (error) {
     isLoadingRemoteInventory = false;
-    setGitHubSyncStatus('GitHub 연결 실패 · 로컬 목록 사용 중', 'error');
+    setGitHubSyncStatus('GitHub 목록 불러오기 실패 · 기기 목록 유지', 'error');
     console.error('GitHub inventory load failed:', error);
-    if (showMessage) alert(`GitHub 목록을 불러오지 못했습니다.\n${error.message}\n인터넷 연결과 inventory.json 주소를 확인해 주세요.`);
+    if (showMessage) alert(`GitHub 목록을 불러오지 못했습니다.\n${error.message}`);
     return false;
   } finally {
-    if (button) { button.disabled = false; button.textContent = originalText || '☁️ GitHub 목록 불러오기'; }
+    if (button) { button.disabled = false; button.textContent = originalText || '☁️ GitHub 목록 새로고침'; }
   }
 }
 
