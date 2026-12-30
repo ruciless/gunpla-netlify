@@ -24,6 +24,24 @@
     --danger: #ef4444;
   }
 
+  body[data-theme="light"] {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-hover: #e8eef5;
+    --border: #cbd5e1;
+    --text: #172033;
+    --text-muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --success: #059669;
+    --paint-color: #9333ea;
+    --decal-color: #0891b2;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --card: #ffffff;
+    --panel-alt: rgba(100,116,139,.12);
+  }
+
   * {
     box-sizing: border-box;
     margin: 0;
@@ -172,6 +190,7 @@
     padding: 14px;
     box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
   }
+
 
   .modal-header {
     display: flex;
@@ -375,8 +394,18 @@
     gap: 6px;
   }
 
-  .search-box { flex: 1; }
-  .status-filter { width: 135px; }
+  .search-box { flex: 1; min-width: 140px; }
+  .result-count { display:flex; align-items:center; white-space:nowrap; padding:0 9px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text-muted); font-size:.76rem; font-weight:600; }
+  .result-count strong { color:var(--primary); margin:0 3px; }
+  .theme-controls { display:flex; gap:4px; align-items:center; }
+  .theme-controls .btn.active { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .task-filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .task-filter { display: flex; align-items: center; gap: 5px; font-size: .78rem; color: var(--text-muted); }
+  .filter-switch { padding: 5px 7px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+  .filter-switch input:checked ~ .switch-state { color: var(--success); font-weight: 700; }
+  .sort-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .sort-row label { color: var(--text-muted); font-size: .78rem; white-space: nowrap; }
+  .sort-row select { width: auto; min-width: 170px; }
 
   .filter-pills {
     display: flex;
@@ -439,9 +468,19 @@
   .title-inline {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 6px;
     min-width: 0;
   }
+  .item-meta-row {
+    display: flex;
+    flex: 0 0 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .item-meta-row .item-note { margin-left: 0; }
 
   .badge {
     display: inline-block;
@@ -460,6 +499,15 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+
+  .working-name-switch { display:inline-flex; align-items:center; cursor:pointer; flex:0 0 auto; }
+  .working-name-switch input { position:absolute; opacity:0; width:1px; height:1px; }
+  .working-name-switch .switch-track { width:30px; height:17px; }
+  .working-name-switch input:checked + .switch-track { background:#f59e0b; }
+  .working-name-switch input:checked + .switch-track::after { transform:translateX(13px); }
+  .working-name-switch input:focus-visible + .switch-track { outline:2px solid var(--primary); outline-offset:2px; }
+  .item-name.is-working { color:#f59e0b; }
+  .item-note { display:inline-block; margin-left:4px; padding:2px 6px; border-radius:5px; background:var(--panel-alt, rgba(148,163,184,.14)); color:var(--text-muted); font-size:.68rem; font-weight:400; white-space:normal; overflow-wrap:anywhere; max-width:180px; }
 
   .checks-inline {
     display: inline-flex;
@@ -488,6 +536,22 @@
   .chk-assembled { accent-color: var(--success); }
   .chk-painted { accent-color: var(--paint-color); }
   .chk-decal { accent-color: var(--decal-color); }
+
+
+  .checks-inline { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+  .task-switch { display: inline-flex; align-items: center; gap: 4px; font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; cursor: pointer; user-select: none; }
+  .task-switch strong { color: var(--text); font-size: 0.7rem; font-weight: 600; }
+  .task-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .switch-track { position: relative; display: inline-block; width: 30px; height: 17px; border-radius: 999px; background: #94a3b8; transition: background .15s ease; flex: 0 0 auto; }
+  .switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0003; transition: transform .15s ease; }
+  .task-switch input:checked + .switch-track { background: var(--success); }
+  .task-switch input:checked + .switch-track::after { transform: translateX(13px); }
+  .task-switch input:focus-visible + .switch-track { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .task-switch .switch-state { min-width: 25px; font-size: .63rem; }
+  .action-group .btn { min-width: 42px; }
+  .col-actions { min-width: 104px; }
+  .col-title { min-width: 190px; }
+  .col-checks { white-space: nowrap; }
 
   .price-cell {
     font-variant-numeric: tabular-nums;
@@ -564,8 +628,12 @@
     td.col-checks { grid-area: checks; }
     td.col-price { grid-area: price; text-align: right; }
 
-    .checks-inline { gap: 8px; }
+    .checks-inline { gap: 8px; flex-wrap: wrap; }
+    .task-switch { font-size: 0.67rem; }
     .chk-wrap { font-size: 0.72rem; }
+    td.col-actions { display: block; }
+    .action-group { display: flex; gap: 5px; }
+    .action-group .btn { min-width: 46px; }
 
     /* Mobile Editing Mode */
     tr.editing-row {
@@ -593,24 +661,24 @@
   <header>
     <h1>🤖 건담 & 프라모델 컬렉션</h1>
     <div class="header-btns">
-      <button type="button" class="btn btn-primary" onclick="openTextUploadModal()">📋 텍스트로 업로드</button>
+      <button type="button" class="btn btn-primary" onclick="openListManagerWindow()">📚 목록 관리</button>
+      <button type="button" class="btn" id="githubLoadBtn" onclick="loadGitHubInventory(true)">☁️ GitHub 목록 새로고침</button>
+      <span id="githubSyncStatus" class="item-note" role="status" aria-live="polite">GitHub 토큰을 입력해 연결하세요.</span>
+      <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;width:100%;margin-top:5px;">
+        <input id="githubTokenInput" type="password" autocomplete="off" placeholder="GitHub 토큰 (최초 1회 입력)" style="min-width:220px;flex:1;padding:7px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);">
+        <button type="button" class="btn btn-sm" onclick="saveGitHubToken()">토큰 저장 및 연결</button>
+        <button type="button" class="btn btn-sm" onclick="clearGitHubToken()">토큰 삭제</button>
+      </div>
+      <button type="button" class="btn" onclick="openTextUploadModal()">📋 텍스트 업로드</button>
       <button type="button" class="btn" onclick="toggleGradeManager()">🏷️ 등급 관리</button>
-      <button type="button" class="btn btn-danger" onclick="deleteAllItems()">🗑️ 전체 삭제</button>
+      <button type="button" class="btn btn-danger" onclick="deleteAllItems()">전체 삭제</button>
       <button type="button" class="btn" onclick="resetDefaultData()">기본 복원</button>
+      <div class="theme-controls" role="group" aria-label="화면 테마">
+        <button type="button" class="btn" id="lightThemeBtn" onclick="setTheme('light')">☀️ 라이트</button>
+        <button type="button" class="btn" id="darkThemeBtn" onclick="setTheme('dark')">🌙 다크</button>
+      </div>
     </div>
   </header>
-
-  <section class="panel-box open" id="cloudSyncPanel" style="display:block;border-color:var(--success);">
-    <div style="font-weight:700;margin-bottom:6px;">☁️ Netlify 클라우드 저장</div>
-    <div style="font-size:.76rem;color:var(--text-muted);line-height:1.5;margin-bottom:8px;">목록과 등급은 이 기기의 저장소가 아니라 Netlify Blobs에 저장됩니다. Netlify 환경변수 INVENTORY_ACCESS_KEY와 같은 접속 키를 입력하세요.</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <input id="netlifyAccessKey" type="password" autocomplete="current-password" placeholder="Netlify 접속 키" style="flex:1;min-width:180px;padding:7px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
-      <button type="button" class="btn" onclick="saveNetlifyKey()">키 저장</button>
-      <button type="button" class="btn btn-primary" onclick="saveToNetlify(true)">지금 클라우드에 저장</button>
-      <button type="button" class="btn" onclick="loadFromNetlify(true)">클라우드에서 불러오기</button>
-    </div>
-    <div id="cloudSyncStatus" role="status" style="font-size:.76rem;margin-top:7px;color:var(--text-muted);">접속 키를 입력해 연결하세요.</div>
-  </section>
 
   <!-- Grade Manager Panel -->
   <section class="panel-box" id="gradeManager">
@@ -640,7 +708,9 @@
         <button type="button" class="btn" onclick="quickAddGrade()" title="새 등급 바로 추가">+</button>
       </div>
       <input type="text" id="newName" class="add-name" placeholder="새 기체명 입력" required>
+      <input type="text" id="newNote" class="add-name" placeholder="비고 (선택)">
       <input type="number" id="newPrice" class="add-price" placeholder="정가(원)" min="0" step="100">
+      <label class="date-entry" style="display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--text-muted);">조립일자 <input type="date" id="newAssemblyDate"></label>
       <div class="add-checks">
         <label class="chk-wrap"><input type="checkbox" id="newAssembled" class="chk-assembled">조립</label>
         <label class="chk-wrap"><input type="checkbox" id="newPainted" class="chk-painted">도색</label>
@@ -656,17 +726,53 @@
   <section class="controls-bar">
     <div class="search-status-row">
       <input type="text" id="searchInput" class="search-box" placeholder="🔍 기체명 검색..." oninput="render()">
-      <select id="statusFilter" class="status-filter" onchange="render()">
-        <option value="ALL">전체 상태</option>
-        <option value="UNASSEMBLED">미조립</option>
-        <option value="ASSEMBLED">조립 완료</option>
-        <option value="PAINTED">도색 완료</option>
-        <option value="UNPAINTED">미도색</option>
-        <option value="DECALED">데칼 완료</option>
-        <option value="UNDECALED">데칼 미완료</option>
-      </select>
+      <div class="result-count" id="resultCount" aria-live="polite">검색 결과 <strong>0</strong>건</div>
     </div>
     <div class="filter-pills" id="categoryPills"></div>
+    <div class="sort-row">
+      <label for="sortOrder">정렬</label>
+      <select id="sortOrder" onchange="render()">
+        <option value="default">기본 순서</option>
+        <option value="name-asc">이름순 (가나다)</option>
+        <option value="name-desc">이름순 (역순)</option>
+        <option value="grade">등급순</option>
+        <option value="working">작업중 우선</option>
+        <option value="assembled">조립 완료순</option>
+        <option value="assembly-date-asc">조립일자 오래된순</option>
+        <option value="assembly-date-desc">조립일자 최신순</option>
+        <option value="painted">도색 완료순</option>
+        <option value="lined">먹선 완료순</option>
+        <option value="decaled">데칼 완료순</option>
+        <option value="finished">마감 완료순</option>
+        <option value="price-asc">정가 낮은순</option>
+        <option value="price-desc">정가 높은순</option>
+      </select>
+    </div>
+    <div class="task-filter-row" aria-label="작업 상태 필터">
+      <label class="task-switch filter-switch" title="켜면 해당 작업 완료 항목만 표시">
+        <strong>작업중</strong><input type="checkbox" id="workingFilter" role="switch" onchange="updateFilterSwitch(this); render()">
+        <span class="switch-track" aria-hidden="true"></span><span class="switch-state">전체</span>
+      </label>
+      <label class="task-switch filter-switch" title="켜면 조립 완료 항목만 표시">
+        <strong>조립완료</strong><input type="checkbox" id="assembledFilter" role="switch" onchange="updateFilterSwitch(this); render()">
+        <span class="switch-track" aria-hidden="true"></span><span class="switch-state">전체</span>
+      </label>
+      <label class="task-switch filter-switch" title="켜면 도색 완료 항목만 표시">
+        <strong>도색완료</strong><input type="checkbox" id="paintedFilter" role="switch" onchange="updateFilterSwitch(this); render()">
+        <span class="switch-track" aria-hidden="true"></span><span class="switch-state">전체</span>
+      </label>
+      <label class="task-switch filter-switch" title="켜면 데칼 완료 항목만 표시">
+        <strong>데칼완료</strong><input type="checkbox" id="decaledFilter" role="switch" onchange="updateFilterSwitch(this); render()">
+        <span class="switch-track" aria-hidden="true"></span><span class="switch-state">전체</span>
+      </label>
+    </div>
+    <div class="sort-row" style="margin-top:8px;">
+      <label for="assemblyDateFrom">조립일자 필터</label>
+      <input type="date" id="assemblyDateFrom" aria-label="조립일자 시작" onchange="render()">
+      <span>~</span>
+      <input type="date" id="assemblyDateTo" aria-label="조립일자 종료" onchange="render()">
+      <button type="button" class="btn btn-sm" onclick="clearAssemblyDateFilter()">날짜 초기화</button>
+    </div>
   </section>
 
   <div class="table-wrapper">
@@ -674,7 +780,7 @@
       <thead>
         <tr>
           <th>등급 / 기체명</th>
-          <th style="width: 195px;">작업 체크</th>
+          <th style="width: 520px;">작업 상태 (라디오)</th>
           <th style="width: 95px; text-align: right;">정가</th>
           <th style="width: 95px; text-align: right;">관리</th>
         </tr>
@@ -714,18 +820,23 @@
 </div>
 
 <script>
-const STORAGE_KEY = 'gundam_collection_v11';
-const GRADES_STORAGE_KEY = 'gundam_grades_v11';
-const NETLIFY_KEY_STORAGE = 'gunpla_netlify_access_key_v1';
-const NETLIFY_ENDPOINT = '/.netlify/functions/inventory';
-let remoteSyncReady = false;
-let cloudSaveTimer = null;
-let cloudSaveInProgress = false;
-let cloudSaveQueued = false;
+const STORAGE_KEY = 'gundam_collection_v12';
+const GRADES_STORAGE_KEY = 'gundam_grades_v12';
+const GITHUB_OWNER = 'ruciless';
+const GITHUB_REPO = 'gunpla-inventory';
+const GITHUB_BRANCH = 'main';
+const GITHUB_FILE_PATH = 'inventory.json';
+const GITHUB_TOKEN_STORAGE = 'gunpla_github_token_v1';
+const GITHUB_API_URL = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_FILE_PATH}`;
+let isLoadingRemoteInventory = false;
+let autoSaveTimer = null;
+let autoSaveInFlight = false;
+let autoSaveAgain = false;
 
 const DEFAULT_GRADES = [
   { name: 'PG', color: '#f59e0b' },
   { name: 'MG', color: '#3b82f6' },
+  { name: 'MGSD', color: '#a855f7' },
   { name: 'RG', color: '#06b6d4' },
   { name: 'HG', color: '#10b981' },
   { name: 'SD', color: '#eab308' },
@@ -736,7 +847,7 @@ const DEFAULT_GRADES = [
   { name: '별도 미조립', color: '#64748b' }
 ];
 
-const RANDOM_PALETTE = ['#6366f1', '#f97316', '#84cc16', '#0ea5e9', '#d946ef', '#f43f5e', '#22c55e', '#a855f7'];
+const RANDOM_PALETTE = ['#6366f1', '#f97316', '#84cc16', '#0ea5e9', '#d946ef', '#f43f5e', '#22c55e', '#a855f7', '#0f766e', '#c2410c'];
 
 const INITIAL_ITEMS = [
   { id: 1, category: 'PG', name: 'UNLEASHED 퍼스트 건담', price: 300000, assembled: false, painted: false, decaled: false },
@@ -789,7 +900,33 @@ const INITIAL_ITEMS = [
   { id: 48, category: '컨버지', name: 'S건담', price: 6000, assembled: false, painted: false, decaled: false },
   { id: 49, category: '컨버지', name: '퍼스트', price: 6000, assembled: false, painted: false, decaled: false },
   { id: 50, category: '컨버지', name: '짐', price: 6000, assembled: false, painted: false, decaled: false },
-  { id: 51, category: '별도 미조립', name: '유니콘 밴시 암드 아머', price: 60000, assembled: false, painted: false, decaled: false }
+  { id: 51, category: '별도 미조립', name: '유니콘 밴시 암드 아머', price: 60000, assembled: false, painted: false, decaled: false },
+  { id: 52, category: 'PG', name: '마크투 에우고', price: null, assembled: false, painted: false, lined: false, decaled: false, finished: false },
+  { id: 53, category: 'RG', name: '제피렌더스', price: null, assembled: false, painted: false, lined: false, decaled: false, finished: false },
+  { id: 54, category: 'RG', name: '풀 버니언', price: null, assembled: false, painted: false, lined: false, decaled: false, finished: false },
+  { id: 55, category: 'MG', name: '제스타 캐논', price: null, assembled: false, painted: false, lined: false, decaled: false, finished: false },
+  { id: 56, category: 'MG', name: '더블제타 Ver.Ka', price: null, assembled: false, painted: false, lined: false, decaled: false, finished: false },
+  { id: 57, category: 'MG', name: '짐 스나이퍼 화이트딩고', price: null, assembled: false, painted: false, lined: false, decaled: false, finished: false },
+  { id: 58, category: 'HG', name: '기라도가 중무장 사양', price: null, assembled: true, painted: false, lined: false, decaled: false, finished: false },
+  { id: 59, category: 'MG', name: '디 오리진 퍼스트', price: null, assembled: false, painted: false, lined: false, decaled: false, finished: false },
+  { id: 60, category: 'HG', name: '멧사', price: null, assembled: true, painted: false, lined: false, decaled: false, finished: false },
+  { id: 61, category: 'HG', name: '크시 건담', price: null, assembled: true, painted: false, lined: false, decaled: false, finished: false },
+  { id: 62, category: '걸프라', name: '아르카나디아 루미티아 사복버전', price: null, assembled: false, painted: false, lined: false, decaled: false, finished: false },
+  { id: 63, category: 'MG', name: '뉴건담 Ver.Ka', price: null, assembled: false, painted: false, lined: false, decaled: false, finished: false },
+  { id: 64, category: 'HG', name: '구스타프 칼', price: 40000, assembled: false, painted: false, lined: false, decaled: false, finished: false },
+  { id: 65, category: '레진', name: 'EVO 짐 스파르탄', price: 95000, assembled: false, painted: false, lined: false, decaled: false, finished: false },
+  { id: 66, category: 'MG', name: '큐리오스', price: 60000, assembled: false, painted: false, lined: false, decaled: false, finished: false },
+  { id: 67, category: 'MG', name: '듀나메스', price: 54000, assembled: false, painted: false, lined: false, decaled: false, finished: false },
+  { id: 68, category: 'RG', name: '마크투 에우고', price: null, assembled: true, painted: true, lined: false, decaled: true, finished: false },
+  { id: 69, category: 'HG', name: '건캐논 쿠쿠루스', price: null, assembled: true, painted: false, lined: false, decaled: false, finished: false },
+  { id: 70, category: 'HG', name: '휴케바인', price: null, assembled: true, painted: false, lined: false, decaled: false, finished: false },
+  { id: 71, category: 'MG', name: '셴롱', price: null, assembled: true, painted: false, lined: false, decaled: false, finished: false },
+  { id: 72, category: 'MG', name: 'EX 임펄스', price: null, assembled: true, painted: false, lined: false, decaled: false, finished: false },
+  { id: 73, category: 'MG', name: '캠퍼 슈베어', price: null, assembled: true, painted: false, lined: false, decaled: false, finished: false },
+  { id: 74, category: 'MGSD', name: '발바토스', price: null, assembled: true, painted: false, lined: false, decaled: false, finished: false },
+  { id: 75, category: 'MGSD', name: '크샤트리아', price: null, assembled: true, painted: false, lined: false, decaled: false, finished: false },
+  { id: 76, category: 'MGSD', name: '스트라이크 프리덤', price: null, assembled: true, painted: false, lined: false, decaled: false, finished: false },
+  { id: 77, category: 'MGSD', name: '에어리얼', price: null, assembled: true, painted: false, lined: false, decaled: false, finished: false }
 ];
 
 let grades = loadGrades();
@@ -797,10 +934,34 @@ let items = loadItems();
 let selectedCategory = 'ALL';
 let editingId = null;
 
+function normalizeWorkLinks(value) {
+  if (!Array.isArray(value)) return [];
+  return value.map(link => ({ title: String(link && link.title || '').trim(), url: String(link && link.url || '').trim() }))
+    .filter(link => link.title && /^https?:\/\//i.test(link.url));
+}
+
+function workLinksToText(links) {
+  return normalizeWorkLinks(links).map(link => `${link.title} | ${link.url}`).join('\n');
+}
+
+function parseWorkLinks(value) {
+  const lines = String(value || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const links = [];
+  for (const line of lines) {
+    const separator = line.indexOf('|');
+    if (separator < 1) continue;
+    const title = line.slice(0, separator).trim();
+    const url = line.slice(separator + 1).trim();
+    if (title && /^https?:\/\//i.test(url)) links.push({ title, url });
+  }
+  return links;
+}
+
 function loadGrades() {
   try {
     const keys = [
       GRADES_STORAGE_KEY,
+      'gundam_grades_v11',
       'gundam_grades_v10',
       'gundam_grades_v9',
       'gundam_grades_v8',
@@ -820,13 +981,15 @@ function loadGrades() {
 }
 
 function saveGrades() {
-  if (remoteSyncReady) queueNetlifySave();
+  try { localStorage.setItem(GRADES_STORAGE_KEY, JSON.stringify(grades)); } catch (e) {}
+  scheduleGitHubAutoSave();
 }
 
 function loadItems() {
   try {
     const keys = [
       STORAGE_KEY,
+      'gundam_collection_v11',
       'gundam_collection_v10',
       'gundam_collection_v9',
       'gundam_collection_v8',
@@ -845,17 +1008,30 @@ function loadItems() {
             }
           });
           saveGrades();
-          return parsed
+          const normalized = parsed
             .filter(item => item && typeof item.name === 'string')
             .map((item, idx) => ({
               id: typeof item.id === 'number' ? item.id : idx + 1,
               category: item.category ? String(item.category) : (grades[0] ? grades[0].name : 'MG'),
               name: String(item.name),
+              note: String(item.note || ''),
               price: (item.price === null || item.price === undefined || item.price === '' || isNaN(Number(item.price))) ? null : Number(item.price),
               assembled: Boolean(item.assembled),
               painted: Boolean(item.painted),
-              decaled: Boolean(item.decaled)
+              lined: Boolean(item.lined),
+              decaled: Boolean(item.decaled),
+              finished: Boolean(item.finished),
+              working: Boolean(item.working),
+              assemblyDate: /^\d{4}-\d{2}-\d{2}$/.test(String(item.assemblyDate || '')) ? String(item.assemblyDate) : '',
+              workLinks: normalizeWorkLinks(item.workLinks)
             }));
+          let nextId = normalized.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+          INITIAL_ITEMS.filter(base => base.id > 51).forEach(base => {
+            if (!normalized.some(x => x.category === base.category && x.name === base.name)) {
+              normalized.push({ ...base, id: nextId++ });
+            }
+          });
+          return normalized;
         }
       }
     }
@@ -864,121 +1040,156 @@ function loadItems() {
 }
 
 function saveItems() {
-  if (remoteSyncReady) queueNetlifySave();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
+  scheduleGitHubAutoSave();
 }
 
-function getNetlifyKey() {
-  return (localStorage.getItem(NETLIFY_KEY_STORAGE) || '').trim();
+function setGitHubSyncStatus(message, state = '') {
+  const el = document.getElementById('githubSyncStatus');
+  if (el) { el.textContent = message; el.dataset.state = state; }
 }
-function setCloudStatus(message, good=false) {
-  const el = document.getElementById('cloudSyncStatus');
-  if (el) { el.textContent = message; el.style.color = good ? 'var(--success)' : 'var(--warning)'; }
+function getGitHubToken() {
+  try { return (localStorage.getItem(GITHUB_TOKEN_STORAGE) || '').trim(); } catch (_) { return ''; }
 }
-function saveNetlifyKey() {
-  const value = document.getElementById('netlifyAccessKey').value.trim();
-  if (!value) return alert('Netlify 접속 키를 입력하세요.');
-  localStorage.setItem(NETLIFY_KEY_STORAGE, value);
-  setCloudStatus('접속 키를 저장했습니다. 클라우드 데이터를 확인합니다...');
-  initializeNetlifySync(true);
+function githubHeaders() {
+  return { 'Accept': 'application/vnd.github+json', 'Authorization': `Bearer ${getGitHubToken()}`, 'X-GitHub-Api-Version': '2022-11-28' };
 }
-function netlifyHeaders() {
-  return { 'Content-Type': 'application/json', 'X-Inventory-Key': getNetlifyKey() };
+function saveGitHubToken() {
+  const input = document.getElementById('githubTokenInput');
+  const token = (input?.value || '').trim();
+  if (!token) return alert('GitHub 토큰을 입력하세요.');
+  try { localStorage.setItem(GITHUB_TOKEN_STORAGE, token); }
+  catch (_) { return alert('이 브라우저에 토큰을 저장할 수 없습니다.'); }
+  input.value = '';
+  loadGitHubInventory(false, true);
 }
-function queueNetlifySave() {
-  clearTimeout(cloudSaveTimer);
-  cloudSaveTimer = setTimeout(() => saveToNetlify(false), 700);
-  setCloudStatus('변경사항 저장 대기 중...');
+function clearGitHubToken() {
+  if (!confirm('이 기기에 저장된 GitHub 토큰을 삭제할까요?')) return;
+  localStorage.removeItem(GITHUB_TOKEN_STORAGE);
+  setGitHubSyncStatus('토큰이 삭제되었습니다. GitHub 자동 저장이 중지됩니다.', 'error');
 }
-async function saveToNetlify(manual=false) {
-  if (!getNetlifyKey()) {
-    setCloudStatus('접속 키가 없어 클라우드에 저장되지 않았습니다.');
-    if (manual) alert('Netlify 접속 키를 먼저 입력하고 키 저장을 눌러주세요.');
-    return;
-  }
-  if (cloudSaveInProgress) { cloudSaveQueued = true; return; }
-  cloudSaveInProgress = true;
-  setCloudStatus('Netlify 클라우드에 저장 중...');
+function encodeBase64Utf8(value) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = '';
+  bytes.forEach(byte => binary += String.fromCharCode(byte));
+  return btoa(binary);
+}
+function decodeBase64Utf8(value) {
+  const binary = atob(value.replace(/\n/g, ''));
+  const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+async function getGitHubFile() {
+  const response = await fetch(`${GITHUB_API_URL}?ref=${encodeURIComponent(GITHUB_BRANCH)}&t=${Date.now()}`, { headers: githubHeaders(), cache: 'no-store' });
+  if (response.status === 404) return null;
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.message || `GitHub API HTTP ${response.status}`);
+  if (!result.content) throw new Error('GitHub 파일 내용을 읽을 수 없습니다.');
+  return { sha: result.sha, data: JSON.parse(decodeBase64Utf8(result.content)) };
+}
+async function putGitHubFile(sha) {
+  const payload = { format: 'pramodel-manager-backup', version: 1, updatedAt: new Date().toISOString(), items, grades };
+  const body = { message: `Update Gunpla inventory (${items.length} items)`, content: encodeBase64Utf8(JSON.stringify(payload, null, 2)), branch: GITHUB_BRANCH };
+  if (sha) body.sha = sha;
+  const response = await fetch(GITHUB_API_URL, { method: 'PUT', headers: { ...githubHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.message || `GitHub 저장 실패 HTTP ${response.status}`);
+  return result;
+}
+function scheduleGitHubAutoSave() {
+  if (isLoadingRemoteInventory) return;
+  if (!getGitHubToken()) { setGitHubSyncStatus('GitHub 토큰이 없어 변경사항은 이 기기에만 남아 있습니다.', 'error'); return; }
+  clearTimeout(autoSaveTimer);
+  setGitHubSyncStatus('변경 사항 저장 대기 중...', 'pending');
+  autoSaveTimer = setTimeout(runGitHubAutoSave, 1500);
+}
+async function runGitHubAutoSave() {
+  if (isLoadingRemoteInventory || !getGitHubToken()) return;
+  if (autoSaveInFlight) { autoSaveAgain = true; return; }
+  autoSaveInFlight = true;
+  setGitHubSyncStatus('GitHub에 저장 중...', 'saving');
   try {
-    const payload = { format: 'pramodel-manager-backup', version: 1, updatedAt: new Date().toISOString(), items, grades };
-    const response = await fetch(NETLIFY_ENDPOINT, { method: 'PUT', headers: netlifyHeaders(), body: JSON.stringify(payload) });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
-    setCloudStatus(`클라우드 저장 완료 · ${items.length}개 항목 · ${new Date().toLocaleString('ko-KR')}`, true);
-  } catch (err) {
-    setCloudStatus('클라우드 저장 실패: ' + err.message);
-    if (manual) alert('Netlify 저장 실패: ' + err.message);
+    let remote = await getGitHubFile();
+    await putGitHubFile(remote?.sha || undefined);
+    setGitHubSyncStatus(`GitHub 저장 완료 · ${items.length}개 항목`, 'success');
+  } catch (error) {
+    console.error('GitHub auto-save failed:', error);
+    setGitHubSyncStatus('GitHub 저장 실패: ' + error.message, 'error');
   } finally {
-    cloudSaveInProgress = false;
-    if (cloudSaveQueued) { cloudSaveQueued = false; saveToNetlify(false); }
+    autoSaveInFlight = false;
+    if (autoSaveAgain) { autoSaveAgain = false; runGitHubAutoSave(); }
   }
 }
-async function loadFromNetlify(manual=false) {
-  if (!getNetlifyKey()) { if (manual) alert('Netlify 접속 키를 먼저 입력하세요.'); return; }
-  setCloudStatus('Netlify 클라우드에서 목록 불러오는 중...');
-  try {
-    const response = await fetch(NETLIFY_ENDPOINT, { method: 'GET', headers: netlifyHeaders(), cache: 'no-store' });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
-    if (!data.found) {
-      if (manual && !confirm('클라우드에 저장된 목록이 없습니다. 현재 브라우저에 남아 있는 목록을 최초 데이터로 저장할까요?')) return;
-      await saveToNetlify(true);
-      return;
-    }
-    if (!data.data || !Array.isArray(data.data.items) || !Array.isArray(data.data.grades)) throw new Error('클라우드 데이터 형식이 올바르지 않습니다.');
-    if (manual && !confirm(`클라우드의 ${data.data.items.length}개 항목을 불러옵니다. 현재 화면의 목록은 클라우드 데이터로 교체됩니다. 계속할까요?`)) return;
-    items = data.data.items;
-    grades = data.data.grades;
-    remoteSyncReady = true;
-    render();
-    setCloudStatus(`클라우드 불러오기 완료 · ${items.length}개 항목`, true);
-  } catch (err) {
-    remoteSyncReady = false;
-    setCloudStatus('클라우드 연결 실패: ' + err.message);
-    if (manual) alert('Netlify 불러오기 실패: ' + err.message);
+async function loadGitHubInventory(showMessage = false, afterTokenSave = false) {
+  const button = document.getElementById('githubLoadBtn');
+  const originalText = button ? button.textContent : '';
+  if (!getGitHubToken()) {
+    setGitHubSyncStatus('GitHub 토큰을 먼저 입력하고 저장하세요.', 'error');
+    if (showMessage) alert('GitHub 토큰을 먼저 입력하세요.');
+    return false;
   }
-}
-async function initializeNetlifySync(fromKeySave=false) {
-  if (!getNetlifyKey()) {
-    remoteSyncReady = false;
-    setCloudStatus('접속 키를 입력하면 클라우드 저장이 시작됩니다. 현재 화면은 기존 브라우저 데이터입니다.');
-    render();
-    return;
-  }
-  document.getElementById('netlifyAccessKey').value = getNetlifyKey();
-  setCloudStatus('Netlify 클라우드 연결 확인 중...');
+  if (button) { button.disabled = true; button.textContent = '불러오는 중...'; }
   try {
-    const response = await fetch(NETLIFY_ENDPOINT, { method: 'GET', headers: netlifyHeaders(), cache: 'no-store' });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
-    if (result.found) {
-      if (fromKeySave && !confirm(`클라우드에 ${result.data.items.length}개 항목이 있습니다. 현재 화면을 클라우드 목록으로 교체할까요?`)) {
-        remoteSyncReady = false; setCloudStatus('연결은 확인됐지만 불러오기를 취소했습니다.'); render(); return;
+    setGitHubSyncStatus('GitHub에서 최신 목록을 불러오는 중...', 'saving');
+    const remote = await getGitHubFile();
+    if (!remote) {
+      if (!confirm('GitHub에 inventory.json이 없습니다. 현재 화면의 목록을 최초 데이터로 저장할까요?')) {
+        setGitHubSyncStatus('최초 저장을 취소했습니다.', 'error'); return false;
       }
-      items = result.data.items;
-      grades = result.data.grades;
-      remoteSyncReady = true;
-      render();
-      setCloudStatus(`연결 완료 · 클라우드 목록 ${items.length}개 항목`, true);
-    } else {
-      remoteSyncReady = true;
-      render();
-      await saveToNetlify(true);
+      await putGitHubFile(undefined);
+      setGitHubSyncStatus(`GitHub 최초 저장 완료 · ${items.length}개 항목`, 'success');
+      return true;
     }
-  } catch (err) {
-    remoteSyncReady = false;
-    setCloudStatus('연결 실패: ' + err.message);
+    const data = remote.data;
+    const isBackup = data && data.format === 'pramodel-manager-backup' && Array.isArray(data.items) && Array.isArray(data.grades);
+    const remoteItems = Array.isArray(data) ? data : (isBackup ? data.items : null);
+    const remoteGrades = isBackup ? data.grades : null;
+    if (!remoteItems) throw new Error('inventory.json 형식이 올바르지 않습니다.');
+    const validItems = remoteItems.filter(item => item && typeof item.name === 'string' && item.name.trim());
+    if (!validItems.length) throw new Error('GitHub 파일에 유효한 항목이 없습니다. 기존 목록은 유지했습니다.');
+    if (remoteGrades?.length) grades = remoteGrades.filter(g => g && typeof g.name === 'string' && g.name.trim()).map(g => ({ ...g, name: String(g.name).trim(), color: String(g.color || '#64748b') }));
+    validItems.forEach(item => {
+      const category = String(item.category || (grades[0]?.name || 'MG'));
+      if (!grades.some(g => g.name === category)) grades.push({ name: category, color: RANDOM_PALETTE[grades.length % RANDOM_PALETTE.length] });
+    });
+    items = validItems.map((item, index) => ({
+      ...item, id: Number.isFinite(Number(item.id)) ? Number(item.id) : index + 1,
+      category: String(item.category || (grades[0]?.name || 'MG')), name: String(item.name).trim(),
+      note: String(item.note || ''),
+      price: item.price === null || item.price === undefined || item.price === '' || !Number.isFinite(Number(item.price)) ? null : Number(item.price),
+      assembled: Boolean(item.assembled), painted: Boolean(item.painted), lined: Boolean(item.lined),
+      decaled: Boolean(item.decaled), finished: Boolean(item.finished), working: Boolean(item.working),
+      assemblyDate: /^\d{4}-\d{2}-\d{2}$/.test(String(item.assemblyDate || '')) ? String(item.assemblyDate) : '',
+      workLinks: normalizeWorkLinks(item.workLinks)
+    }));
+    isLoadingRemoteInventory = true;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); localStorage.setItem(GRADES_STORAGE_KEY, JSON.stringify(grades)); }
+    finally { isLoadingRemoteInventory = false; }
     render();
-    if (fromKeySave) alert('Netlify 연결 실패: ' + err.message + '\nNetlify 환경변수 INVENTORY_ACCESS_KEY와 입력한 키가 같은지 확인하세요.');
+    setGitHubSyncStatus(`GitHub 연결됨 · ${items.length}개 항목 · ${grades.length}개 등급`, 'success');
+    if (showMessage) alert(`GitHub 목록을 불러왔습니다.\n항목 ${items.length}개 / 등급 ${grades.length}개`);
+    return true;
+  } catch (error) {
+    isLoadingRemoteInventory = false;
+    setGitHubSyncStatus('GitHub 연결 실패: ' + error.message, 'error');
+    console.error('GitHub inventory load failed:', error);
+    if (showMessage || afterTokenSave) alert(`GitHub 연결에 실패했습니다.\n${error.message}\n저장소 권한과 토큰을 확인하세요.`);
+    return false;
+  } finally {
+    if (button) { button.disabled = false; button.textContent = originalText || '☁️ GitHub 목록 새로고침'; }
   }
 }
-
 
 function getGradeColor(name) {
   const found = grades.find(g => g.name === name);
   return found ? found.color : '#64748b';
 }
 
-/* Modal Controls */
+function openListManagerWindow() {
+  const popup = window.open('list_manager.html', 'pramodelListManager', 'popup=yes,width=1050,height=850,resizable=yes,scrollbars=yes');
+  if (!popup) alert('팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.');
+}
+
 function openTextUploadModal() {
   const modal = document.getElementById('textUploadModal');
   if (!modal) return;
@@ -1221,6 +1432,60 @@ function processBulkTextUpload() {
     return;
   }
 
+  // Full backup import: preserves notes, working flag, every task flag, prices, IDs and grade colors.
+  let backup = null;
+  try {
+    const candidate = JSON.parse(raw);
+    if (candidate && candidate.format === 'pramodel-manager-backup' && Array.isArray(candidate.items) && Array.isArray(candidate.grades)) {
+      backup = candidate;
+    }
+  } catch (e) {}
+
+  if (backup) {
+    const modeEl = document.querySelector('input[name="uploadMode"]:checked');
+    const mode = modeEl ? modeEl.value : 'append';
+    const importedGrades = backup.grades.filter(g => g && typeof g.name === 'string' && g.name.trim()).map(g => ({...g}));
+    const importedItems = backup.items.filter(i => i && typeof i.name === 'string').map(i => ({
+      ...i,
+      category: String(i.category || (importedGrades[0] && importedGrades[0].name) || 'MG'),
+      name: String(i.name), note: String(i.note || ''),
+      price: i.price === null || i.price === undefined || i.price === '' || !Number.isFinite(Number(i.price)) ? null : Number(i.price),
+      assembled: Boolean(i.assembled), painted: Boolean(i.painted), lined: Boolean(i.lined),
+      decaled: Boolean(i.decaled), finished: Boolean(i.finished), working: Boolean(i.working),
+      assemblyDate: /^\d{4}-\d{2}-\d{2}$/.test(String(i.assemblyDate || '')) ? String(i.assemblyDate) : '',
+      workLinks: normalizeWorkLinks(i.workLinks)
+    }));
+    if (!importedItems.length) { alert('백업 파일에 항목이 없습니다.'); return; }
+
+    if (mode === 'replace') {
+      if (!confirm(`현재 목록 ${items.length}개와 등급 설정을 백업 데이터 ${importedItems.length}개로 교체할까요?`)) return;
+      grades = importedGrades.length ? importedGrades : JSON.parse(JSON.stringify(DEFAULT_GRADES));
+      items = importedItems;
+    } else if (mode === 'merge') {
+      importedGrades.forEach(g => {
+        const idx = grades.findIndex(x => x.name.toLowerCase() === g.name.toLowerCase());
+        if (idx < 0) grades.push(g); else grades[idx] = {...grades[idx], ...g};
+      });
+      let maxId = items.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0);
+      let added = 0, updated = 0;
+      importedItems.forEach(record => {
+        const existing = items.find(x => String(x.category).toLowerCase() === record.category.toLowerCase() && String(x.name).toLowerCase() === record.name.toLowerCase());
+        if (existing) { const id = existing.id; Object.assign(existing, record, {id}); updated++; }
+        else { items.unshift({...record, id: ++maxId}); added++; }
+      });
+      saveGrades(); saveItems(); render(); textarea.value = ''; closeTextUploadModal();
+      alert(`백업 병합 완료\n신규 추가: ${added}개\n기존 항목 갱신: ${updated}개\n비고·작업중·작업상태·가격·등급 색상 포함 전체 데이터를 반영했습니다.`);
+      return;
+    } else {
+      let maxId = items.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0);
+      importedGrades.forEach(g => { if (!grades.some(x => x.name.toLowerCase() === g.name.toLowerCase())) grades.push(g); });
+      items = [...importedItems.map(record => ({...record, id: ++maxId})), ...items];
+    }
+    saveGrades(); saveItems(); render(); textarea.value = ''; closeTextUploadModal();
+    alert(`전체 백업 데이터 ${importedItems.length}개 항목을 반영했습니다.\n비고, 작업중, 조립·도색·먹선·데칼·마감 상태, 정가 및 등급 색상을 포함했습니다.`);
+    return;
+  }
+
   const parsed = parseBulkLines(raw);
   if (parsed.length === 0) {
     alert('인식할 수 있는 항목이 없습니다. 한 줄에 하나씩 입력해 주세요.');
@@ -1231,25 +1496,24 @@ function processBulkTextUpload() {
   const mode = modeEl ? modeEl.value : 'append';
   if (mode === 'replace') {
     if (!confirm(`기존 목록(${items.length}개)을 지우고 새로 인식된 ${parsed.length}개 항목으로 덮어쓸까요?`)) return;
-    items = parsed.map((p, idx) => ({ id: idx + 1, ...p }));
+    items = parsed.map((p, idx) => ({ id: idx + 1, working: false, lined: false, finished: false, ...p }));
   } else if (mode === 'merge') {
     let maxId = items.length > 0 ? Math.max(...items.map(i => Number(i.id) || 0)) : 0;
     let added = 0;
     let updated = 0;
+    const norm = value => String(value || '').trim().toLocaleLowerCase();
     parsed.forEach(p => {
-      const key = value => String(value || '').trim().toLocaleLowerCase();
-      const existing = items.find(i => key(i.category) === key(p.category) && key(i.name) === key(p.name));
+      const existing = items.find(i => norm(i.category) === norm(p.category) && norm(i.name) === norm(p.name));
       if (!existing) {
-        items.unshift({ id: ++maxId, ...p });
+        items.unshift({ id: ++maxId, working: false, lined: false, finished: false, ...p });
         added++;
         return;
       }
-      // Keep existing work flags; only fill an unknown price and missing optional values.
       if ((existing.price === null || existing.price === undefined || existing.price === '') && p.price !== null && p.price !== undefined) {
         existing.price = p.price;
         updated++;
       }
-      ['assembled', 'painted', 'decaled'].forEach(field => {
+      ['assembled', 'painted', 'lined', 'decaled', 'finished'].forEach(field => {
         if (p[field] === true && existing[field] !== true) {
           existing[field] = true;
           updated++;
@@ -1260,14 +1524,11 @@ function processBulkTextUpload() {
     saveItems();
     render();
     closeTextUploadModal();
-    alert(`중복 병합 완료
-신규 추가: ${added}개
-기존 정보 보완: ${updated}건
-중복 유지: ${parsed.length - added}개`);
+    alert(`중복 병합 완료\n신규 추가: ${added}개\n기존 정보 보완: ${updated}건\n기존 작업 상태는 유지했습니다.`);
     return;
   } else {
-    let maxId = items.length > 0 ? Math.max(...items.map(i => i.id)) : 0;
-    const newRecords = parsed.map(p => ({ id: ++maxId, ...p }));
+    let maxId = items.length > 0 ? Math.max(...items.map(i => Number(i.id) || 0)) : 0;
+    const newRecords = parsed.map(p => ({ id: ++maxId, working: false, lined: false, finished: false, ...p }));
     items = [...newRecords, ...items];
   }
 
@@ -1279,23 +1540,26 @@ function processBulkTextUpload() {
 }
 
 function exportCurrentToText() {
-  const lines = items.map(item => {
-    const priceStr = item.price !== null && !isNaN(item.price) ? item.price : '미정';
-    const statuses = [];
-    if (item.assembled) statuses.push('조립');
-    if (item.painted) statuses.push('도색');
-    if (item.decaled) statuses.push('데칼');
-    const stStr = statuses.length > 0 ? ` / ${statuses.join(',')}` : '';
-    return `${item.category} ${item.name} / ${priceStr}${stStr}`;
-  });
-  const text = lines.join('\n');
+  // Export a structured JSON backup rather than a lossy plain-text list.
+  const backup = {
+    format: 'pramodel-manager-backup',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    grades: grades.map(grade => ({...grade})),
+    items: items.map(item => ({...item}))
+  };
+  const text = JSON.stringify(backup, null, 2);
   const textarea = document.getElementById('bulkTextInput');
   textarea.value = text;
   textarea.select();
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
-      alert(`현재 ${items.length}개 목록을 불러왔으며 클립보드에도 복사되었습니다.`);
-    }).catch(() => {});
+      alert(`전체 백업 ${items.length}개 항목과 ${grades.length}개 등급을 불러왔고 클립보드에 복사했습니다.\n비고·작업중·모든 작업상태·가격·등급 색상이 포함됩니다.`);
+    }).catch(() => {
+      alert('전체 백업 데이터를 입력창에 불러왔습니다. 내용을 복사해 보관하세요.');
+    });
+  } else {
+    alert('전체 백업 데이터를 입력창에 불러왔습니다. 내용을 복사해 보관하세요.');
   }
 }
 
@@ -1304,8 +1568,7 @@ function deleteAllItems() {
     alert('삭제할 항목이 없습니다.');
     return;
   }
-  const confirmation = prompt(`전체 ${items.length}개 항목을 삭제합니다.
-이 작업은 되돌릴 수 없습니다. 계속하려면 '전체삭제'를 입력하세요.`);
+  const confirmation = prompt(`전체 ${items.length}개 항목을 삭제합니다.\n이 작업은 되돌릴 수 없습니다. 계속하려면 '전체삭제'를 입력하세요.`);
   if (confirmation !== '전체삭제') {
     if (confirmation !== null) alert('입력이 일치하지 않아 삭제하지 않았습니다.');
     return;
@@ -1345,17 +1608,21 @@ function handleAddItem(e) {
   const category = document.getElementById('newCategory').value;
   const name = document.getElementById('newName').value.trim();
   const rawPrice = document.getElementById('newPrice').value.trim();
+  const note = document.getElementById('newNote').value.trim();
   const assembled = document.getElementById('newAssembled').checked;
   const painted = document.getElementById('newPainted').checked;
   const decaled = document.getElementById('newDecaled').checked;
+  const assemblyDate = document.getElementById('newAssemblyDate').value;
   if (!name) return;
 
   const price = rawPrice === '' ? null : Number(rawPrice);
   const newId = items.length > 0 ? Math.max(...items.map(i => i.id)) + 1 : 1;
 
-  items.unshift({ id: newId, category, name, price, assembled, painted, decaled });
+  items.unshift({ id: newId, category, name, note, price, working: false, assembled, assemblyDate, painted, lined: false, decaled, finished: false });
   document.getElementById('newName').value = '';
+  document.getElementById('newNote').value = '';
   document.getElementById('newPrice').value = '';
+  document.getElementById('newAssemblyDate').value = '';
   document.getElementById('newAssembled').checked = false;
   document.getElementById('newPainted').checked = false;
   document.getElementById('newDecaled').checked = false;
@@ -1384,11 +1651,21 @@ function deleteItem(id) {
 function startEdit(id) { editingId = id; render(); }
 function cancelEdit() { editingId = null; render(); }
 
+function saveAssemblyDate(id, value) {
+  const target = items.find(i => i.id === id);
+  if (!target) return;
+  target.assemblyDate = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '';
+  saveItems();
+}
+
 function saveEdit(id) {
   const catEl = document.getElementById(`edit-cat-${id}`);
   const nameEl = document.getElementById(`edit-name-${id}`);
   const priceEl = document.getElementById(`edit-price-${id}`);
-  if (!catEl || !nameEl || !priceEl) return;
+  const noteEl = document.getElementById(`edit-note-${id}`);
+  const dateEl = document.getElementById(`edit-date-${id}`);
+  const linksEl = document.getElementById(`edit-links-${id}`);
+  if (!catEl || !nameEl || !priceEl || !noteEl || !dateEl || !linksEl) return;
 
   const newName = nameEl.value.trim();
   if (!newName) return alert('기체명을 입력하세요.');
@@ -1400,7 +1677,11 @@ function saveEdit(id) {
   if (target) {
     target.category = catEl.value;
     target.name = newName;
+    target.note = noteEl.value.trim();
     target.price = newPrice;
+    // Persist the edited assembly date together with the other item fields.
+    target.assemblyDate = /^\d{4}-\d{2}-\d{2}$/.test(dateEl.value) ? dateEl.value : '';
+    target.workLinks = parseWorkLinks(linksEl.value);
   }
   editingId = null;
   saveItems();
@@ -1506,22 +1787,80 @@ function renderCategoryPills() {
 
 function setCategory(cat) { selectedCategory = cat; render(); }
 
+function renderTaskRadios(item) {
+  const tasks = [
+    ['assembled', '조립'], ['painted', '도색'], ['lined', '먹선'],
+    ['decaled', '데칼'], ['finished', '마감']
+  ];
+  return tasks.map(([field, label]) => {
+    const checked = !!item[field];
+    return `
+      <label class="task-switch" title="${label} ${checked ? '완료' : '미완료'}">
+        <strong>${label}</strong>
+        <input type="checkbox" role="switch" aria-label="${label}" ${checked ? 'checked' : ''}
+          onchange="setTaskField(${item.id}, '${field}', this.checked)">
+        <span class="switch-track" aria-hidden="true"></span>
+        <span class="switch-state">${checked ? '완료' : '미완'}</span>
+      </label>`;
+  }).join('');
+}
+
+function setTaskField(id, field, value) {
+  const target = items.find(i => i.id === id);
+  if (!target) return;
+  target[field] = value;
+  saveItems();
+  render();
+}
+
+function clearAssemblyDateFilter() {
+  document.getElementById('assemblyDateFrom').value = '';
+  document.getElementById('assemblyDateTo').value = '';
+  render();
+}
+
+function updateFilterSwitch(input) {
+  const state = input.parentElement.querySelector('.switch-state');
+  if (state) state.textContent = input.checked ? 'ON' : '전체';
+}
+
 function renderTable() {
   const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
-  const statusFilter = document.getElementById('statusFilter').value;
+  const assembledFilter = document.getElementById('assembledFilter').checked;
+  const paintedFilter = document.getElementById('paintedFilter').checked;
+  const decaledFilter = document.getElementById('decaledFilter').checked;
+  const workingFilter = document.getElementById('workingFilter').checked;
+  const dateFrom = document.getElementById('assemblyDateFrom')?.value || '';
+  const dateTo = document.getElementById('assemblyDateTo')?.value || '';
   const tbody = document.getElementById('collectionBody');
 
   const filtered = items.filter(item => {
     if (selectedCategory !== 'ALL' && item.category !== selectedCategory) return false;
-    if (statusFilter === 'ASSEMBLED' && !item.assembled) return false;
-    if (statusFilter === 'UNASSEMBLED' && item.assembled) return false;
-    if (statusFilter === 'PAINTED' && !item.painted) return false;
-    if (statusFilter === 'UNPAINTED' && item.painted) return false;
-    if (statusFilter === 'DECALED' && !item.decaled) return false;
-    if (statusFilter === 'UNDECALED' && item.decaled) return false;
+    if (workingFilter && item.working !== true) return false;
+    if (assembledFilter && item.assembled !== true) return false;
+    if (paintedFilter && item.painted !== true) return false;
+    if (decaledFilter && item.decaled !== true) return false;
+    if (dateFrom && (!item.assemblyDate || item.assemblyDate < dateFrom)) return false;
+    if (dateTo && (!item.assemblyDate || item.assemblyDate > dateTo)) return false;
     if (keyword && !item.name.toLowerCase().includes(keyword)) return false;
     return true;
   });
+
+  const countEl = document.getElementById('resultCount');
+  if (countEl) countEl.innerHTML = `검색 결과 <strong>${filtered.length}</strong>건 / 전체 ${items.length}건`;
+
+  const sortOrder = document.getElementById('sortOrder')?.value || 'default';
+  const collator = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' });
+  const gradeOrder = new Map(grades.map((grade, index) => [grade.name, index]));
+  const taskSort = field => (a, b) => Number(!!b[field]) - Number(!!a[field]);
+  if (sortOrder === 'name-asc') filtered.sort((a, b) => collator.compare(a.name, b.name));
+  else if (sortOrder === 'name-desc') filtered.sort((a, b) => collator.compare(b.name, a.name));
+  else if (sortOrder === 'grade') filtered.sort((a, b) => (gradeOrder.get(a.category) ?? 9999) - (gradeOrder.get(b.category) ?? 9999) || collator.compare(a.name, b.name));
+  else if (['working', 'assembled', 'painted', 'lined', 'decaled', 'finished'].includes(sortOrder)) filtered.sort(taskSort(sortOrder));
+  else if (sortOrder === 'assembly-date-asc') filtered.sort((a, b) => (a.assemblyDate || '9999-99-99').localeCompare(b.assemblyDate || '9999-99-99'));
+  else if (sortOrder === 'assembly-date-desc') filtered.sort((a, b) => (b.assemblyDate || '').localeCompare(a.assemblyDate || ''));
+  else if (sortOrder === 'price-asc') filtered.sort((a, b) => (a.price == null ? Infinity : Number(a.price)) - (b.price == null ? Infinity : Number(b.price)));
+  else if (sortOrder === 'price-desc') filtered.sort((a, b) => (a.price == null ? Infinity : -Number(a.price)) - (b.price == null ? Infinity : -Number(b.price)));
 
   if (filtered.length === 0) {
     tbody.innerHTML = `<tr><td colspan="4" class="empty-state">일치하는 항목이 없습니다.</td></tr>`;
@@ -1541,16 +1880,13 @@ function renderTable() {
           <td class="col-title">
             <div class="edit-title-grid" style="display:grid;grid-template-columns:105px 1fr;gap:6px;">
               <select id="edit-cat-${item.id}">${options}</select>
-              <input type="text" id="edit-name-${item.id}" value="${escapeHtml(item.name)}" onkeydown="handleEditKeydown(event, ${item.id})">
+              <input type="text" id="edit-name-${item.id}" value="${escapeHtml(item.name)}" placeholder="기체명" onkeydown="handleEditKeydown(event, ${item.id})">
+              <input type="text" id="edit-note-${item.id}" value="${escapeHtml(item.note || '')}" placeholder="비고" onkeydown="handleEditKeydown(event, ${item.id})" style="grid-column:1 / -1;">
+              <label style="grid-column:1 / -1;font-size:.78rem;color:var(--text-muted);">조립일자 <input type="date" id="edit-date-${item.id}" value="${escapeHtml(item.assemblyDate || '')}" onchange="saveAssemblyDate(${item.id}, this.value)" onkeydown="handleEditKeydown(event, ${item.id})"></label>
+              <label style="grid-column:1 / -1;font-size:.78rem;color:var(--text-muted);">작례 링크 (한 줄에 제목 | URL) <textarea id="edit-links-${item.id}" rows="3" placeholder="도색 작례 | https://...&#10;유튜브 영상 | https://..." style="width:100%;resize:vertical;">${escapeHtml(workLinksToText(item.workLinks))}</textarea></label>
             </div>
           </td>
-          <td class="col-checks">
-            <div class="checks-inline">
-              <label class="chk-wrap"><input type="checkbox" class="chk-assembled" ${item.assembled ? 'checked' : ''} onchange="toggleField(${item.id}, 'assembled')">조립</label>
-              <label class="chk-wrap"><input type="checkbox" class="chk-painted" ${item.painted ? 'checked' : ''} onchange="toggleField(${item.id}, 'painted')">도색</label>
-              <label class="chk-wrap"><input type="checkbox" class="chk-decal" ${item.decaled ? 'checked' : ''} onchange="toggleField(${item.id}, 'decaled')">데칼</label>
-            </div>
-          </td>
+          <td class="col-checks"><div class="checks-inline">${renderTaskRadios(item)}</div></td>
           <td class="col-price">
             <input type="number" id="edit-price-${item.id}" value="${item.price !== null ? item.price : ''}" placeholder="정가(원)" min="0" step="100" onkeydown="handleEditKeydown(event, ${item.id})">
           </td>
@@ -1565,32 +1901,46 @@ function renderTable() {
     }
 
     return `
-      <tr class="${item.assembled ? 'completed-row' : ''}">
+      <tr class="${item.assembled && item.painted && item.lined && item.decaled && item.finished ? 'completed-row' : ''}">
         <td class="col-title">
           <div class="title-inline">
             <span class="badge" style="background-color: ${color};">${escapeHtml(item.category)}</span>
-            <span class="item-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+            <label class="working-name-switch" title="작업중 상태">
+              <input type="checkbox" role="switch" aria-label="${escapeHtml(item.name)} 작업중" ${item.working ? 'checked' : ''} onchange="setTaskField(${item.id}, 'working', this.checked)">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+            <span class="item-name ${item.working ? 'is-working' : ''}" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+            ${(item.note || item.assemblyDate) ? `<div class="item-meta-row">${item.note ? `<span class="item-note" title="비고: ${escapeHtml(item.note)}">${escapeHtml(item.note)}</span>` : ''}${item.assemblyDate ? `<span class="item-note" title="조립일자">조립 ${escapeHtml(item.assemblyDate)}</span>` : ''}</div>` : ''}
+            ${normalizeWorkLinks(item.workLinks).length ? `<span class="work-links" style="display:flex;flex:0 0 100%;flex-wrap:wrap;gap:6px;width:100%;margin-top:3px;">${normalizeWorkLinks(item.workLinks).map(link => `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" class="item-note" style="color:var(--accent, #3b82f6);text-decoration:underline;" onclick="event.stopPropagation()">↗ ${escapeHtml(link.title)}</a>`).join('')}</span>` : ''}
           </div>
         </td>
-        <td class="col-checks">
-          <div class="checks-inline">
-            <label class="chk-wrap"><input type="checkbox" class="chk-assembled" ${item.assembled ? 'checked' : ''} onchange="toggleField(${item.id}, 'assembled')">조립</label>
-            <label class="chk-wrap"><input type="checkbox" class="chk-painted" ${item.painted ? 'checked' : ''} onchange="toggleField(${item.id}, 'painted')">도색</label>
-            <label class="chk-wrap"><input type="checkbox" class="chk-decal" ${item.decaled ? 'checked' : ''} onchange="toggleField(${item.id}, 'decaled')">데칼</label>
-          </div>
-        </td>
+        <td class="col-checks"><div class="checks-inline">${renderTaskRadios(item)}</div></td>
         <td class="col-price price-cell" style="text-align: right;">
           ${formatPrice(item.price)}
         </td>
         <td class="col-actions">
           <div class="action-group">
-            <button type="button" class="btn btn-sm" onclick="startEdit(${item.id})">수정</button>
-            <button type="button" class="btn btn-sm btn-danger" onclick="deleteItem(${item.id})">삭제</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="startEdit(${item.id})" aria-label="${escapeHtml(item.name)} 수정">수정</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteItem(${item.id})" aria-label="${escapeHtml(item.name)} 삭제">삭제</button>
           </div>
         </td>
       </tr>
     `;
   }).join('');
+}
+
+function setTheme(theme) {
+  const selected = theme === 'light' ? 'light' : 'dark';
+  document.body.dataset.theme = selected;
+  try { localStorage.setItem('pramodel_manager_theme', selected); } catch (e) {}
+  document.getElementById('lightThemeBtn')?.classList.toggle('active', selected === 'light');
+  document.getElementById('darkThemeBtn')?.classList.toggle('active', selected === 'dark');
+}
+
+function loadTheme() {
+  let theme = 'dark';
+  try { theme = localStorage.getItem('pramodel_manager_theme') || 'dark'; } catch (e) {}
+  setTheme(theme);
 }
 
 function render() {
@@ -1605,8 +1955,11 @@ function render() {
   }
 }
 
+loadTheme();
 render();
-initializeNetlifySync(false);
+// 최초 한 번 저장한 토큰이 있으면 GitHub에서 최신 데이터를 불러온다.
+if (getGitHubToken()) loadGitHubInventory(false);
+else setGitHubSyncStatus('GitHub 토큰을 입력하면 이 기기에서 자동 연결됩니다.', 'pending');
 </script>
 </body>
 </html>
